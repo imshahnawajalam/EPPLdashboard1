@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tender CRM - Kanban Workflow Management</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <!-- Login Screen -->
+    <div id="loginScreen" class="login-screen">
+        <div class="login-container">
+            <div class="login-header">
+                <i class="fas fa-clipboard-list"></i>
+                <h1>Tender CRM</h1>
+                <p>Select your role to continue</p>
+            </div>
+            <div class="role-selection">
+                <button class="role-btn" data-role="Admin" data-user="1">
+                    <i class="fas fa-user-shield"></i>
+                    <span>Admin</span>
+                    <small>Full access to all stages</small>
+                </button>
+                <button class="role-btn" data-role="Factory" data-user="2">
+                    <i class="fas fa-industry"></i>
+                    <span>Factory</span>
+                    <small>Costing stage access only</small>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Application -->
+    <div id="mainApp" class="main-app hidden">
+        <!-- Header -->
+        <header class="app-header">
+            <div class="header-left">
+                <i class="fas fa-clipboard-list"></i>
+                <h1>Tender CRM</h1>
+            </div>
+            <div class="header-center">
+                <div class="sort-controls">
+                    <label>Sort by:</label>
+                    <select id="sortSelect" class="form-control">
+                        <option value="endDate-asc">End Date (Earliest)</option>
+                        <option value="endDate-desc">End Date (Latest)</option>
+                        <option value="name-asc">Name (A-Z)</option>
+                        <option value="name-desc">Name (Z-A)</option>
+                    </select>
+                </div>
+            </div>
+            <div class="header-right">
+                <div class="user-info">
+                    <div class="user-avatar" id="userAvatar">SM</div>
+                    <div class="user-details">
+                        <span class="user-name" id="userName">Sarah Mitchell</span>
+                        <span class="user-role" id="userRole">Admin</span>
+                    </div>
+                </div>
+                <button id="logoutBtn" class="btn btn--secondary btn--sm">
+                    <i class="fas fa-sign-out-alt"></i>
+                    Logout
+                </button>
+            </div>
+        </header>
+
+        <!-- Toolbar -->
+        <div class="toolbar">
+            <div class="toolbar-left">
+                <button id="createProjectBtn" class="btn btn--primary hidden">
+                    <i class="fas fa-plus"></i>
+                    New Project
+                </button>
+            </div>
+            <div class="toolbar-right">
+                <div class="project-count">
+                    <span id="projectCount">0 projects</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Kanban Board -->
+        <main class="kanban-board">
+            <div id="kanbanContainer" class="kanban-container">
+                <!-- Stages will be dynamically generated -->
+            </div>
+        </main>
+    </div>
+
+    <!-- Project Details Drawer -->
+    <div id="projectDrawer" class="project-drawer">
+        <div class="drawer-header">
+            <h3 id="drawerTitle">Project Details</h3>
+            <button id="closeDrawer" class="btn btn--secondary btn--sm">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+        <div class="drawer-content">
+            <div class="project-info">
+                <div class="info-section">
+                    <h4>Project Information</h4>
+                    <div class="info-grid">
+                        <div class="info-item">
+                            <label>Project Name</label>
+                            <span id="projectName">-</span>
+                        </div>
+                        <div class="info-item">
+                            <label>Tendering Authority</label>
+                            <span id="projectAuthority">-</span>
+                        </div>
+                        <div class="info-item">
+                            <label>End Date</label>
+                            <span id="projectEndDate">-</span>
+                        </div>
+                        <div class="info-item">
+                            <label>Current Stage</label>
+                            <span id="projectStage">-</span>
+                        </div>
+                        <div class="info-item">
+                            <label>Created By</label>
+                            <span id="projectCreatedBy">-</span>
+                        </div>
+                        <div class="info-item">
+                            <label>Created Date</label>
+                            <span id="projectCreatedAt">-</span>
+                        </div>
+                    </div>
+                    <div class="info-item full-width">
+                        <label>Description</label>
+                        <p id="projectDescription">-</p>
+                    </div>
+                </div>
+
+                <div class="info-section">
+                    <h4>Project Files</h4>
+                    <div id="projectFiles" class="file-list">
+                        <!-- Files will be dynamically generated -->
+                    </div>
+                </div>
+
+                <div class="info-section">
+                    <h4>Costing Files</h4>
+                    <div class="costing-upload-area" id="costingUploadArea">
+                        <i class="fas fa-cloud-upload-alt"></i>
+                        <p>Drag files here or click to upload costing documents</p>
+                        <input type="file" id="costingFileInput" multiple accept=".pdf,.xlsx,.xls,.doc,.docx">
+                    </div>
+                    <div id="costingFiles" class="file-list">
+                        <!-- Costing files will be dynamically generated -->
+                    </div>
+                </div>
+
+                <div class="info-section">
+                    <h4>Activity History</h4>
+                    <div id="activityList" class="activity-list">
+                        <!-- Activities will be dynamically generated -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Create Project Modal -->
+    <div id="createProjectModal" class="modal hidden">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Create New Project</h3>
+                <button id="closeModal" class="btn btn--secondary btn--sm">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <form id="createProjectForm" class="modal-body">
+                <div class="form-group">
+                    <label class="form-label">Project Name *</label>
+                    <input type="text" class="form-control" id="newProjectName" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Tendering Authority</label>
+                    <input type="text" class="form-control" id="newProjectAuthority">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">End Date *</label>
+                    <input type="date" class="form-control" id="newProjectEndDate" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Description</label>
+                    <textarea class="form-control" id="newProjectDescription" rows="4"></textarea>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Project Files</label>
+                    <div class="file-upload-area" id="fileUploadArea">
+                        <i class="fas fa-cloud-upload-alt"></i>
+                        <p>Drag files here or click to upload</p>
+                        <input type="file" id="projectFileInput" multiple>
+                    </div>
+                    <div id="uploadedFiles" class="uploaded-files"></div>
+                </div>
+            </form>
+            <div class="modal-footer">
+                <button type="button" id="cancelProject" class="btn btn--outline">Cancel</button>
+                <button type="submit" form="createProjectForm" class="btn btn--primary">Create Project</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Overlay -->
+    <div id="overlay" class="overlay hidden"></div>
+
+    <!-- Confetti Container -->
+    <div id="confettiContainer" class="confetti-container"></div>
+
+    <script src="app.js"></script>
+</body>
+</html>
